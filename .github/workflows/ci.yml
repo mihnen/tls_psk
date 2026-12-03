@@ -26,12 +26,11 @@ jobs:
           submodules: recursive # vendored mbedTLS
 
       # The same Flutter as the ZoneLogix Ultra PC app, so CI results repeat.
-      # Newer Flutter deprecates package:flutter/material.dart (used by the
-      # example app). Move this together with the PC app.
+      # Move this together with the PC app.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.44.2
+          flutter-version: 3.50.1
 
       - run: flutter pub get
 
