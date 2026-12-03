@@ -10,7 +10,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'tls_psk'
-  s.version          = '0.1.0'
+  s.version          = '0.1.1'
   s.summary          = 'TLS 1.3 PSK client sockets (mbedTLS) for Flutter.'
   s.description      = 'Self-contained TLS 1.3 pre-shared-key sockets via vendored mbedTLS.'
   s.homepage         = 'https://github.com/mihnen/tls_psk'

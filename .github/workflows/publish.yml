@@ -9,11 +9,13 @@ name: publish
 on:
   push:
     tags:
-      # Semver tags only. First pattern: vMAJOR.MINOR.PATCH. Second: the same with
-      # a semver pre-release / build suffix (introduced by '-' or '+'), e.g.
-      # v1.2.3-rc1 or v1.2.3+build. Rejects junk like "v1.2.3xyz" or "vlatest".
+      # Semver tags only: vMAJOR.MINOR.PATCH, then the same with a pre-release
+      # suffix (v1.2.3-rc1) or a build suffix (v1.2.3+build). Rejects junk like
+      # "v1.2.3xyz" or "vlatest". GitHub allows only letters and digits inside
+      # [ ], so '-' and '+' get their own patterns ('+' escaped).
       - "v[0-9]+.[0-9]+.[0-9]+"
-      - "v[0-9]+.[0-9]+.[0-9]+[-+]*"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+      - "v[0-9]+.[0-9]+.[0-9]+\\+*"
   # Manual trigger from the Actions UI. Publishes the version currently in
   # pubspec.yaml on the selected ref (pub.dev still rejects a duplicate or a
   # version that doesn't match pubspec). Requires the matching pub.dev setting:
