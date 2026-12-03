@@ -3,6 +3,9 @@ name: mbedtls-watch
 # Opens an issue when a newer mbedTLS release is published upstream, so tracking
 # security updates is "merge a PR", not "remember to check". Bump the
 # third_party/mbedtls submodule and tool/pinned_mbedtls.txt to resolve.
+# GitHub turns off a schedule after 60 days with no activity in the repository.
+# If no run shows in the Actions tab for some weeks, enable the workflow again
+# there, or start it by hand (workflow_dispatch).
 on:
   schedule:
     - cron: "0 7 * * 1" # Mondays 07:00 UTC
@@ -17,27 +20,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compare pinned mbedTLS against the latest release
+      - name: Compare pinned mbedTLS against the newest release of its branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PINNED="$(cat tool/pinned_mbedtls.txt)"
-          LATEST="$(gh api repos/Mbed-TLS/mbedtls/releases/latest --jq .tag_name)"
-          echo "pinned=$PINNED latest=$LATEST"
-          if [ "$PINNED" = "$LATEST" ]; then
+          set -euo pipefail
+          # Pinned release, for example mbedtls-4.1.2. Its branch is mbedtls-4.1
+          # (the long-term support branch that this package follows).
+          PINNED="$(tr -d '[:space:]' < tool/pinned_mbedtls.txt)"
+          BRANCH="${PINNED%.*}"
+          TAGS="$(gh api --paginate repos/Mbed-TLS/mbedtls/releases --jq '.[] | select(.draft | not) | .tag_name')"
+          # Newest release of the pinned branch: security and bug fixes only.
+          LATEST="$(printf '%s\n' "$TAGS" | grep -E "^${BRANCH}\.[0-9]+$" | sort -V | tail -n1)"
+          # Newest 4.x release of any branch, for information only.
+          NEWEST="$(printf '%s\n' "$TAGS" | grep -E '^mbedtls-[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)"
+          echo "pinned=$PINNED branch=$BRANCH latest-in-branch=$LATEST newest=$NEWEST"
+          if [ -z "$LATEST" ] || [ "$PINNED" = "$LATEST" ]; then
             echo "Up to date."
             exit 0
           fi
           TITLE="mbedTLS update available: $LATEST (pinned $PINNED)"
-          # Don't pile up duplicate issues.
-          if gh issue list --state open --search "in:title $TITLE" | grep -q "$LATEST"; then
+          # Do not open the same issue twice.
+          if gh issue list --state open --search "in:title $LATEST" | grep -q "$LATEST"; then
             echo "Issue already open."
             exit 0
           fi
           gh issue create --title "$TITLE" --body \
-            "A newer mbedTLS release (**$LATEST**) is available; this package is pinned to **$PINNED**.
+            "A newer release of the pinned mbedTLS branch (**$LATEST**) is available. This package uses **$PINNED**. The newest mbedTLS release of any branch is **$NEWEST**.
 
           To update:
           1. \`cd third_party/mbedtls && git fetch --tags && git checkout $LATEST && git submodule update --init --recursive\`
-          2. Update \`tool/pinned_mbedtls.txt\` to \`$LATEST\`.
-          3. Rebuild + run tests, bump the package version, and republish."
+          2. Set \`tool/pinned_mbedtls.txt\` to \`$LATEST\`.
+          3. Build, run the tests, increase the package version, and publish."

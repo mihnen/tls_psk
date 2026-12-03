@@ -31,7 +31,7 @@ set(MBEDTLS_CONFIG_FILE
 set(TF_PSA_CRYPTO_CONFIG_FILE
     "${CMAKE_CURRENT_LIST_DIR}/crypto-config-tls-psk.h" CACHE FILEPATH "" FORCE)
 
-# mbedTLS 4.1.0 still declares cmake_minimum_required(VERSION 3.5.1), so CMake
+# mbedTLS 4.1 still declares cmake_minimum_required(VERSION 3.5.1), so CMake
 # 3.31 and later print a deprecation warning for it and for tf-psa-crypto.
 # Apply the 3.10 policies to those projects. Older CMake ignores this variable.
 set(CMAKE_POLICY_VERSION_MINIMUM 3.10)

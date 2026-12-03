@@ -51,7 +51,7 @@ class TlsPskSocket {
 
   static const int _chunk = 16 * 1024;
 
-  /// Library version, e.g. `"tls_psk 0.1.1 / mbedTLS 4.1.0"`.
+  /// Library version, e.g. `"tls_psk 0.1.2 / mbedTLS 4.1.2"`.
   static String get version => b.tlspskVersion().toDartString();
 
   /// Connects to [host]:[port] and completes the TLS 1.3 PSK handshake.
