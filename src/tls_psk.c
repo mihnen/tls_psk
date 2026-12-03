@@ -97,7 +97,7 @@ const char *tlspsk_version(void)
 {
     static char buf[64];
     /* Keep the package version in sync with pubspec.yaml. */
-    snprintf(buf, sizeof buf, "tls_psk 0.1.0 / mbedTLS %s", MBEDTLS_VERSION_STRING);
+    snprintf(buf, sizeof buf, "tls_psk 0.1.1 / mbedTLS %s", MBEDTLS_VERSION_STRING);
     return buf;
 }
 
