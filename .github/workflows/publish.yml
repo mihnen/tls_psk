@@ -32,6 +32,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive # vendored mbedTLS must be in the published tarball
+      # Gets the GitHub-signed OIDC token and configures pub with it. Without
+      # this step, pub has no credentials. It asks for a browser login and
+      # waits until the job times out. This step comes before the Flutter
+      # setup, so Flutter's dart stays first on PATH for the next steps.
+      - uses: dart-lang/setup-dart@v1
       # The same Flutter as ci.yml. Newer Flutter edits analysis_options.yaml
       # during pub get, and the dry run then refuses the modified file.
       - uses: subosito/flutter-action@v2
@@ -41,5 +46,5 @@ jobs:
       - run: flutter pub get
       # Verify the package is clean before publishing.
       - run: dart pub publish --dry-run
-      # OIDC auth is automatic here (id-token: write + pub.dev automated publishing).
+      # Uses the pub.dev token from the setup-dart step.
       - run: flutter pub publish --force
