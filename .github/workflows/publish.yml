@@ -37,12 +37,13 @@ jobs:
       # waits until the job times out. This step comes before the Flutter
       # setup, so Flutter's dart stays first on PATH for the next steps.
       - uses: dart-lang/setup-dart@v1
-      # The same Flutter as ci.yml. Newer Flutter edits analysis_options.yaml
-      # during pub get, and the dry run then refuses the modified file.
+      # The same Flutter as ci.yml. When this version changes, run
+      # "flutter pub get" locally and commit any change it makes to
+      # analysis_options.yaml. A changed file stops the publish dry run.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.44.2
+          flutter-version: 3.50.1
       - run: flutter pub get
       # Verify the package is clean before publishing.
       - run: dart pub publish --dry-run
